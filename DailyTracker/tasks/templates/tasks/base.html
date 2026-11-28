@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f4">
+    <title>{% block title %}Daily Task Tracker{% endblock %}</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --page: #f5f7f4;
+            --surface: #ffffff;
+            --ink: #202a24;
+            --muted: #748078;
+            --line: #e5eae5;
+            --green: #287451;
+            --green-dark: #1d5d40;
+            --green-soft: #e8f3ec;
+            --shadow: 0 12px 32px rgba(32, 54, 41, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-width: 320px;
+            min-height: 100vh;
+            margin: 0;
+            background: var(--page);
+            color: var(--ink);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        .site-header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            width: min(1120px, calc(100% - 48px));
+            min-height: 76px;
+            margin: 0 auto;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            color: var(--ink);
+            font-size: 17px;
+            font-weight: 750;
+            letter-spacing: -0.04em;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 34px;
+            height: 34px;
+            place-items: center;
+            border-radius: 11px;
+            background: var(--green);
+            color: #fff;
+            font-size: 19px;
+            line-height: 1;
+        }
+
+        .main-nav {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-link {
+            padding: 10px 13px;
+            border-radius: 9px;
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background-color 140ms ease, color 140ms ease;
+        }
+
+        .nav-link:hover,
+        .nav-link[aria-current="page"] {
+            background: var(--green-soft);
+            color: var(--green-dark);
+        }
+
+        .nav-link--primary {
+            margin-left: 8px;
+            padding: 11px 16px;
+            background: var(--green);
+            color: #fff;
+        }
+
+        .nav-link--primary:hover,
+        .nav-link--primary[aria-current="page"] {
+            background: var(--green-dark);
+            color: #fff;
+        }
+
+        .page-wrap {
+            width: min(1120px, calc(100% - 48px));
+            margin: 0 auto;
+            padding: 42px 0 64px;
+        }
+
+        .page-intro {
+            margin: 0 0 28px;
+        }
+
+        .eyebrow {
+            margin: 0 0 8px;
+            color: var(--green);
+            font-size: 12px;
+            font-weight: 750;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .page-title {
+            margin: 0;
+            font-size: clamp(28px, 4vw, 38px);
+            font-weight: 750;
+            letter-spacing: -0.055em;
+            line-height: 1.15;
+        }
+
+        .page-subtitle {
+            margin: 10px 0 0;
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .messages {
+            display: grid;
+            gap: 10px;
+            margin: 0 0 20px;
+            padding: 0;
+            list-style: none;
+        }
+
+        .message {
+            padding: 13px 16px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: var(--surface);
+            box-shadow: var(--shadow);
+            font-size: 14px;
+        }
+
+        .content-panel {
+            min-height: 180px;
+            padding: clamp(20px, 4vw, 32px);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: var(--surface);
+            box-shadow: var(--shadow);
+        }
+
+        .site-footer {
+            padding: 20px 24px 28px;
+            color: var(--muted);
+            font-size: 12px;
+            text-align: center;
+        }
+
+        @media (max-width: 620px) {
+            .header-inner {
+                flex-wrap: wrap;
+                justify-content: space-between;
+                gap: 10px;
+                width: min(100% - 32px, 1120px);
+                padding: 14px 0;
+            }
+
+            .main-nav {
+                width: 100%;
+                justify-content: space-between;
+                gap: 4px;
+            }
+
+            .nav-link {
+                padding: 9px 10px;
+                font-size: 13px;
+            }
+
+            .nav-link--primary {
+                margin-left: 0;
+            }
+
+            .page-wrap {
+                width: min(100% - 32px, 1120px);
+                padding-top: 30px;
+            }
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="{% url 'home' %}">
+                <span class="brand-mark" aria-hidden="true">✓</span>
+                <span>Day by Day</span>
+            </a>
+            <nav class="main-nav" aria-label="Main navigation">
+                <a class="nav-link" href="{% url 'home' %}"{% if request.resolver_match.url_name == 'home' %} aria-current="page"{% endif %}>Overview</a>
+                <a class="nav-link" href="{% url 'task_list' %}"{% if request.resolver_match.url_name == 'task_list' or request.resolver_match.url_name == 'task_detail' %} aria-current="page"{% endif %}>My tasks</a>
+                <a class="nav-link nav-link--primary" href="{% url 'task_create' %}"{% if request.resolver_match.url_name == 'task_create' %} aria-current="page"{% endif %}>+ Add task</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="page-wrap">
+        <section class="page-intro">
+            {% block page_intro %}
+                <p class="eyebrow">Daily task tracker</p>
+                <h1 class="page-title">{% block page_title %}Your day, in focus.{% endblock %}</h1>
+                {% block page_subtitle %}<p class="page-subtitle">A little progress each day adds up.</p>{% endblock %}
+            {% endblock %}
+        </section>
+
+        {% if messages %}
+            <ul class="messages" aria-live="polite">
+                {% for message in messages %}
+                    <li class="message">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <section class="content-panel">
+            {% block content %}{% endblock %}
+        </section>
+    </main>
+
+    <footer class="site-footer">Make today count, one task at a time.</footer>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

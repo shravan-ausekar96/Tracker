@@ -1,0 +1,282 @@
+{% extends "tasks/base.html" %}
+
+{% block title %}My tasks | Daily Task Tracker{% endblock %}
+{% block page_title %}Your tasks{% endblock %}
+{% block page_subtitle %}Keep track of what you are working on and what you have completed.{% endblock %}
+
+{% block extra_head %}
+    <style>
+        .task-list-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .task-count {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .task-count strong {
+            color: var(--ink);
+            font-weight: 700;
+        }
+
+        .task-list-add,
+        .task-card-link {
+            display: inline-flex;
+            min-height: 40px;
+            align-items: center;
+            justify-content: center;
+            padding: 0 14px;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            background: #fff;
+            color: var(--ink);
+            font-size: 13px;
+            font-weight: 650;
+            text-decoration: none;
+            transition: background-color 140ms ease, border-color 140ms ease;
+        }
+
+        .task-list-add {
+            border-color: var(--green);
+            background: var(--green);
+            color: #fff;
+        }
+
+        .task-list-add:hover {
+            border-color: var(--green-dark);
+            background: var(--green-dark);
+        }
+
+        .task-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .task-card {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 20px;
+            padding: 19px 20px;
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            background: #fff;
+            transition: border-color 140ms ease, box-shadow 140ms ease;
+        }
+
+        .task-card:hover {
+            border-color: #d3dfd5;
+            box-shadow: 0 7px 20px rgba(32, 54, 41, 0.05);
+        }
+
+        .task-card-heading {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .task-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+        }
+
+        .task-title a {
+            color: var(--ink);
+            text-decoration: none;
+        }
+
+        .task-title a:hover {
+            color: var(--green-dark);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .task-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 9px;
+            border-radius: 999px;
+            background: #f0f2f1;
+            color: #56615a;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .task-status::before {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+            content: "";
+        }
+
+        .task-status--progress {
+            background: #fff3dc;
+            color: #9a6416;
+        }
+
+        .task-status--completed {
+            background: var(--green-soft);
+            color: var(--green-dark);
+        }
+
+        .task-description {
+            display: -webkit-box;
+            overflow: hidden;
+            margin: 7px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.55;
+            overflow-wrap: anywhere;
+            -webkit-box-orient: vertical;
+            
+        }
+
+        .task-created {
+            display: block;
+            margin-top: 10px;
+            color: #87918a;
+            font-size: 11px;
+        }
+
+        .task-card-actions {
+            display: flex;
+            flex-shrink: 0;
+            gap: 8px;
+        }
+
+        .task-card-link:hover {
+            border-color: #cbd8ce;
+            background: #f8faf8;
+        }
+
+        .task-card-link--primary {
+            border-color: #d3e6d9;
+            background: var(--green-soft);
+            color: var(--green-dark);
+        }
+
+        .task-card-link--primary:hover {
+            border-color: #b7d5c1;
+            background: #dceee2;
+        }
+
+        .task-empty {
+            padding: clamp(26px, 6vw, 48px) 20px;
+            border: 1px dashed #cbd8ce;
+            border-radius: 13px;
+            background: #fbfcfb;
+            text-align: center;
+        }
+
+        .task-empty-mark {
+            display: grid;
+            width: 46px;
+            height: 46px;
+            margin: 0 auto 15px;
+            place-items: center;
+            border-radius: 14px;
+            background: var(--green-soft);
+            color: var(--green-dark);
+            font-size: 22px;
+        }
+
+        .task-empty h2 {
+            margin: 0;
+            font-size: 18px;
+            letter-spacing: -0.03em;
+        }
+
+        .task-empty p {
+            margin: 8px auto 18px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 640px) {
+            .task-card {
+                grid-template-columns: 1fr;
+                gap: 15px;
+                padding: 16px;
+            }
+
+            .task-card-actions {
+                width: 100%;
+            }
+
+            .task-card-link {
+                flex: 1;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .task-list-toolbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="task-list-toolbar">
+        <p class="task-count">
+            <strong>{{ tasks|length }}</strong> task{{ tasks|length|pluralize }}
+        </p>
+        <a class="task-list-add" href="{% url 'task_create' %}">+ Add a task</a>
+    </div>
+
+    {% if tasks %}
+        <section class="task-list" aria-label="All tasks">
+            {% for task in tasks %}
+                <article class="task-card" aria-labelledby="task-title-{{ task.pk }}">
+                    <div>
+                        <div class="task-card-heading">
+                            <h2 class="task-title" id="task-title-{{ task.pk }}">
+                                <a href="{% url 'task_detail' task.pk %}">{{ task.title }}</a>
+                            </h2>
+                            {% if task.progress_status == "Completed" %}
+                                <span class="task-status task-status--completed">{{ task.get_progress_status_display }}</span>
+                            {% elif task.progress_status == "In Progress" %}
+                                <span class="task-status task-status--progress">{{ task.get_progress_status_display }}</span>
+                            {% else %}
+                                <span class="task-status">{{ task.get_progress_status_display }}</span>
+                            {% endif %}
+                        </div>
+                        {% if task.description %}
+                            <p class="task-description">{{ task.description|truncatewords:24 }}</p>
+                        {% else %}
+                            <p class="task-description">No description provided.</p>
+                        {% endif %}
+                        <time class="task-created" datetime="{{ task.created_at|date:'c' }}">Added {{ task.created_at|date:"M j, Y" }}</time>
+                    </div>
+                    <div class="task-card-actions">
+                        <a class="task-card-link task-card-link--primary" href="{% url 'task_detail' task.pk %}">Details</a>
+                        <a class="task-card-link" href="{% url 'task_update' task.pk %}">Edit</a>
+                    </div>
+                </article>
+            {% endfor %}
+        </section>
+    {% else %}
+        <section class="task-empty" aria-labelledby="task-empty-title">
+            <span class="task-empty-mark" aria-hidden="true">✓</span>
+            <h2 id="task-empty-title">Nothing on your list yet</h2>
+            <p>Add your first task and give yourself a clear next step.</p>
+            <a class="task-list-add" href="{% url 'task_create' %}">Create your first task</a>
+        </section>
+    {% endif %}
+{% endblock %}

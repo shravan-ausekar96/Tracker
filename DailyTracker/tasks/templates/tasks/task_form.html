@@ -1,0 +1,181 @@
+{% extends "tasks/base.html" %}
+
+{% block title %}{% if form.instance.pk %}Edit task{% else %}Create a task{% endif %} | Daily Task Tracker{% endblock %}
+{% block page_title %}{% if form.instance.pk %}Update your task{% else %}Add a task to your day{% endif %}{% endblock %}
+{% block page_subtitle %}{% if form.instance.pk %}Make any changes and keep your progress up to date.{% else %}Write down what you want to focus on and choose its current status.{% endif %}{% endblock %}
+
+{% block extra_head %}
+    <style>
+        .task-form {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .form-intro {
+            margin: 0 0 24px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .form-fields {
+            display: grid;
+            gap: 21px;
+        }
+
+        .form-field label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--ink);
+            font-size: 14px;
+            font-weight: 650;
+        }
+
+        .required-mark {
+            color: #b5473c;
+        }
+
+        .form-field input,
+        .form-field textarea,
+        .form-field select {
+            display: block;
+            width: 100%;
+            min-height: 45px;
+            padding: 11px 13px;
+            border: 1px solid #d9e1da;
+            border-radius: 9px;
+            outline: none;
+            background: #fff;
+            color: var(--ink);
+            font: inherit;
+            font-size: 14px;
+            transition: border-color 140ms ease, box-shadow 140ms ease;
+        }
+
+        .form-field textarea {
+            min-height: 140px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        .form-field input:focus,
+        .form-field textarea:focus,
+        .form-field select:focus {
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(40, 116, 81, 0.12);
+        }
+
+        .form-help {
+            margin: 7px 0 0;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .form-errors {
+            margin: 8px 0 0;
+            padding: 0;
+            color: #a53d34;
+            font-size: 13px;
+            line-height: 1.5;
+            list-style: none;
+        }
+
+        .form-errors--summary {
+            margin: 0 0 20px;
+            padding: 13px 15px;
+            border: 1px solid #f0c7c2;
+            border-radius: 9px;
+            background: #fff6f5;
+        }
+
+        .form-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 28px;
+            padding-top: 22px;
+            border-top: 1px solid var(--line);
+        }
+
+        .form-button {
+            display: inline-flex;
+            min-height: 43px;
+            align-items: center;
+            justify-content: center;
+            padding: 0 16px;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            background: #fff;
+            color: var(--ink);
+            cursor: pointer;
+            font: inherit;
+            font-size: 14px;
+            font-weight: 650;
+            text-decoration: none;
+            transition: background-color 140ms ease, border-color 140ms ease;
+        }
+
+        .form-button:hover {
+            border-color: #cbd8ce;
+            background: #f8faf8;
+        }
+
+        .form-button--primary {
+            border-color: var(--green);
+            background: var(--green);
+            color: #fff;
+        }
+
+        .form-button--primary:hover {
+            border-color: var(--green-dark);
+            background: var(--green-dark);
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <form class="task-form" method="post">
+        {% csrf_token %}
+        <p class="form-intro">Fields marked with <span class="required-mark" aria-hidden="true">*</span> are required.</p>
+
+        {% if form.non_field_errors %}
+            <ul class="form-errors form-errors--summary" role="alert">
+                {% for error in form.non_field_errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <div class="form-fields">
+            {% for field in form %}
+                <div class="form-field">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                        {% if field.field.required %}<span class="required-mark" aria-hidden="true">*</span>{% endif %}
+                    </label>
+                    {{ field }}
+                    {% if field.help_text %}<p class="form-help">{{ field.help_text }}</p>{% endif %}
+                    {% if field.errors %}
+                        <ul class="form-errors" role="alert">
+                            {% for error in field.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="form-actions">
+            <button class="form-button form-button--primary" type="submit">
+                {% if form.instance.pk %}Save changes{% else %}Create task{% endif %}
+            </button>
+            {% if form.instance.pk %}
+                <a class="form-button" href="{% url 'task_detail' form.instance.pk %}">Cancel</a>
+            {% else %}
+                <a class="form-button" href="{% url 'task_list' %}">Cancel</a>
+            {% endif %}
+        </div>
+    </form>
+{% endblock %}

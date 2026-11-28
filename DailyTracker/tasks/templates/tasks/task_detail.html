@@ -1,0 +1,208 @@
+{% extends "tasks/base.html" %}
+
+{% block title %}{{ task.title }} | Daily Task Tracker{% endblock %}
+{% block page_title %}{{ task.title }}{% endblock %}
+{% block page_subtitle %}Task details and progress.{% endblock %}
+
+{% block extra_head %}
+    <style>
+        .task-detail {
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        .task-detail-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 20px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .task-detail-label {
+            margin: 0 0 8px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .task-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 11px;
+            border-radius: 999px;
+            background: #f0f2f1;
+            color: #56615a;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .task-status::before {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+            content: "";
+        }
+
+        .task-status--progress {
+            background: #fff3dc;
+            color: #9a6416;
+        }
+
+        .task-status--completed {
+            background: var(--green-soft);
+            color: var(--green-dark);
+        }
+
+        .task-description {
+            padding: 24px 0;
+        }
+
+        .task-description h2,
+        .task-meta h2 {
+            margin: 0 0 10px;
+            font-size: 15px;
+            letter-spacing: -0.015em;
+        }
+
+        .task-description p {
+            margin: 0;
+            color: #4c5850;
+            font-size: 15px;
+            line-height: 1.75;
+            overflow-wrap: anywhere;
+        }
+
+        .task-description .task-empty-description {
+            color: var(--muted);
+            font-style: italic;
+        }
+
+        .task-meta {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            padding: 18px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #fbfcfb;
+        }
+
+        .task-meta-item {
+            min-width: 0;
+        }
+
+        .task-meta-item span {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .task-meta-item time {
+            display: block;
+            margin-top: 5px;
+            color: var(--ink);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .task-detail-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 24px;
+        }
+
+        .task-action {
+            display: inline-flex;
+            min-height: 42px;
+            align-items: center;
+            justify-content: center;
+            padding: 0 15px;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            background: #fff;
+            color: var(--ink);
+            font-size: 14px;
+            font-weight: 650;
+            text-decoration: none;
+            transition: background-color 140ms ease, border-color 140ms ease;
+        }
+
+        .task-action:hover {
+            border-color: #cbd8ce;
+            background: #f8faf8;
+        }
+
+        .task-action--primary {
+            border-color: var(--green);
+            background: var(--green);
+            color: #fff;
+        }
+
+        .task-action--primary:hover {
+            border-color: var(--green-dark);
+            background: var(--green-dark);
+        }
+
+        @media (max-width: 560px) {
+            .task-detail-top {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .task-meta {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <article class="task-detail">
+        <div class="task-detail-top">
+            <div>
+                <p class="task-detail-label">Current status</p>
+                {% if task.progress_status == "Completed" %}
+                    <span class="task-status task-status--completed">{{ task.get_progress_status_display }}</span>
+                {% elif task.progress_status == "In Progress" %}
+                    <span class="task-status task-status--progress">{{ task.get_progress_status_display }}</span>
+                {% else %}
+                    <span class="task-status">{{ task.get_progress_status_display }}</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <section class="task-description" aria-labelledby="task-description-heading">
+            <h2 id="task-description-heading">Description</h2>
+            {% if task.description %}
+                <p>{{ task.description|linebreaksbr }}</p>
+            {% else %}
+                <p class="task-empty-description">No description has been added.</p>
+            {% endif %}
+        </section>
+
+        <section class="task-meta" aria-label="Task dates">
+            <div class="task-meta-item">
+                <span>Created</span>
+                <time datetime="{{ task.created_at|date:'c' }}">{{ task.created_at|date:"M j, Y, g:i A" }}</time>
+            </div>
+            <div class="task-meta-item">
+                <span>Last updated</span>
+                <time datetime="{{ task.updated_at|date:'c' }}">{{ task.updated_at|date:"M j, Y, g:i A" }}</time>
+            </div>
+        </section>
+
+        <div class="task-detail-actions">
+            <a class="task-action task-action--primary" href="{% url 'task_update' task.pk %}">Edit task</a>
+            <a class="task-action" href="{% url 'task_list' %}">Back to all tasks</a>
+        </div>
+    </article>
+{% endblock %}
